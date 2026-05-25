@@ -1,66 +1,174 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FinanceApp
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicativo web de gestão financeira pessoal com sincronização bancária via Pluggy (Open Finance).
 
-## About Laravel
+> **Status atual:** Fatia 1 (Fundação + Auth) implementada. Sem integração Pluggy ainda. Testes automatizados serão adicionados em fase separada. Veja `docs/superpowers/specs/` e `docs/superpowers/plans/` para detalhes da decomposição em fatias.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Pré-requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP 8.2+** com as extensões `openssl`, `pdo_sqlite`, `mbstring`, `fileinfo`, `curl`, `zip`
+- **Composer 2.x**
+- **Node.js 20+** e npm
+- **Git**
 
-## Learning Laravel
+> A Fatia 1 usa SQLite embarcado no PHP. Sem necessidade de servidor MySQL/MariaDB local. Esta decisão está documentada em `docs/superpowers/specs/2026-05-25-fatia1-fundacao-auth-design.md`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Instalação local sem direitos de administrador
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Se a máquina não tiver PHP/Composer pré-instalados:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```powershell
+# PHP via winget (instala em AppData, sem UAC)
+winget install --id PHP.PHP.8.2 --silent --accept-package-agreements
 
-## Laravel Sponsors
+# Composer (download do phar oficial)
+$composerDir = "$env:LOCALAPPDATA\Composer"
+New-Item -ItemType Directory -Path $composerDir -Force | Out-Null
+Invoke-WebRequest -Uri "https://getcomposer.org/installer" -OutFile "$composerDir\composer-setup.php"
+php "$composerDir\composer-setup.php" --install-dir="$composerDir" --filename=composer.phar
+Set-Content -Path "$composerDir\composer.bat" -Value "@echo off`r`nphp `"%~dp0composer.phar`" %*" -Encoding ASCII
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Adicionar ao PATH do usuário (uma vez)
+$phpDir = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe"
+[Environment]::SetEnvironmentVariable("Path", "$phpDir;$composerDir;" + [Environment]::GetEnvironmentVariable("Path","User"), "User")
+```
 
-### Premium Partners
+Reabrir o terminal e validar:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```powershell
+php -v          # 8.2.x
+composer -V     # 2.x
+node -v         # >= 20
+```
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Setup do projeto
 
-## Code of Conduct
+```powershell
+# Clonar
+git clone <url-do-repo> finance
+cd finance
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Configurar ambiente
+Copy-Item .env.example .env
+php artisan key:generate
 
-## Security Vulnerabilities
+# Dependências
+composer install
+npm install
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Banco e migrations
+php artisan migrate
 
-## License
+# Build dos assets de frontend
+npm run build
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Criar o primeiro usuário (anotar a senha temporária impressa)
+php artisan user:create seu@email.com "Seu Nome"
+
+# Subir o servidor
+php artisan serve
+```
+
+Acessar `http://localhost:8000`. Logar com a senha temporária e, no primeiro acesso, o sistema obrigará a troca.
+
+---
+
+## Desenvolvimento (com hot reload)
+
+Em dois terminais:
+
+```powershell
+# Terminal 1 — Vite
+npm run dev
+```
+
+```powershell
+# Terminal 2 — PHP
+php artisan serve
+```
+
+---
+
+## Comandos úteis
+
+| Comando | O que faz |
+|---|---|
+| `php artisan user:create <email> "<Nome>"` | Cria um usuário com senha temporária |
+| `php artisan migrate:fresh` | Recria todas as tabelas do zero |
+| `php artisan route:list` | Lista as rotas registradas |
+| `php artisan view:clear` | Limpa cache das views Blade |
+| `npm run build` | Compila assets para produção |
+| `npm run dev` | Vite em modo watch para desenvolvimento |
+
+---
+
+## Estrutura do projeto
+
+```
+finance/
+├── app/
+│   ├── Console/Commands/CreateUserCommand.php   php artisan user:create
+│   ├── Http/
+│   │   ├── Controllers/Auth/                    LoginController, PasswordController
+│   │   ├── Controllers/DashboardController.php
+│   │   ├── Middleware/                          PasswordChanged, SecurityHeaders
+│   │   └── Requests/                            LoginRequest, ChangePasswordRequest
+│   ├── Models/User.php
+│   └── View/Components/                         Button, Input, Card, Alert, Icon,
+│                                                AuthLayout, Layout, Sidebar, Topbar
+├── database/
+│   └── migrations/                              users, sessions, cache
+├── resources/
+│   ├── css/app.css                              Variáveis CSS do tema dark-finance
+│   ├── js/app.js                                Bootstrap Alpine + formatCurrency
+│   └── views/                                   Componentes e páginas Blade
+├── routes/web.php                               7 rotas da Fatia 1
+└── docs/superpowers/
+    ├── specs/                                   Specs por fatia
+    └── plans/                                   Planos de implementação
+```
+
+---
+
+## Padrões adotados
+
+- **Acentuação pt-BR plena** em toda string de UI, mensagem de erro e log voltado ao usuário.
+- **Timezone** `America/Sao_Paulo` e **moeda** `BRL` por padrão.
+- **Sessions nativas do Laravel** com cookie HttpOnly + CSRF (sem JWT).
+- **Cadastro fechado:** sem rota pública de registro. Admin cria usuários via `php artisan user:create`.
+- **Senha temporária** obrigatoriamente trocada no primeiro login.
+- **Conventional Commits** em português acentuado.
+
+---
+
+## Próximas fatias
+
+1. ✓ **Fatia 1 — Fundação + Auth** (esta entrega)
+2. **Fatia 2 — Pluggy walking-skeleton:** conectar 1 banco real via widget Pluggy e ver dados brutos
+3. **Fatia 3 — Dashboard com dados reais:** saldo total, gráfico de evolução, lista de transações
+4. **Fatia 4 — Design system completo + polish**
+5. **Fatias 5–10 — Funcionalidades de negócio:** transações, orçamentos, valores a receber, gastos fixos, relatórios, configurações
+
+Cada fatia tem seu próprio spec e plano em `docs/superpowers/`.
+
+---
+
+## Testes
+
+Os testes automatizados da Fatia 1 estão planejados em `docs/superpowers/plans/2026-05-25-fatia1-fundacao-auth.md` (Tasks 5, 6, 8, 9, 10, 11, 19) mas foram **adiados intencionalmente** para uma fase de validação dedicada após a implementação inicial.
+
+Quando ativados, rodar com:
+
+```powershell
+php artisan test
+```
+
+---
+
+## Suporte
+
+Issues internas: anotar no histórico do projeto. Sem repositório remoto público nesta fase.
