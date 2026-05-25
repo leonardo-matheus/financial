@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --bg-primary:   #0f1117;
+    --bg-secondary: #1a1d2e;
+    --bg-card:      #1e2133;
+    --bg-tertiary:  #252840;
+
+    --accent-primary: #00d4a8;
+    --accent-danger:  #ff4757;
+    --accent-success: #2ed573;
+
+    --text-primary:   #f0f2ff;
+    --text-secondary: #8892b0;
+    --text-muted:     #4a5568;
+
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-accent: rgba(0, 212, 168, 0.3);
+    --shadow-card:   0 4px 24px rgba(0, 0, 0, 0.4);
+
+    --font-display: 'DM Sans', system-ui, sans-serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+}
+
+html,
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+[x-cloak] {
+    display: none !important;
+}
