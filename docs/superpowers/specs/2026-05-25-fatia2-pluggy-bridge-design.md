@@ -538,7 +538,7 @@ Via `PluggyStatusComposer`:
 | Token vazado em logs | Bearer **nunca** loggado. `error_log` removido. Apenas `pluggy_email` e `pluggy_sub`. |
 | Token em repouso | `Crypt::encryptString` com `APP_KEY` no `encrypted_token`. |
 | Token em response JSON | Nunca retornado em API. `PluggyBridgeToken::$hidden = ['encrypted_token']`. |
-| Roubo de token via cross-user | Cross-check do JWT: se `email` do payload não bate com `users.email` do usuário pareado → 403, log entry com discrepância (sem o Bearer). |
+| Roubo de token via cross-user | Pairing secret bcrypt único por usuário. (Cross-check de email do JWT removido — ver critério 12 revisado, JWT da Pluggy vem de login Auth0 independente do user do FinanceApp.) |
 | CSRF na rota da extensão | Rota fora do middleware `web`. Auth via shared secret no header. |
 | Replay attack do token expirado | `expires_at` checado antes de cada uso. Expirado → exception → banner. |
 
@@ -561,7 +561,7 @@ A Fatia 2 está pronta quando todos os itens abaixo passam.
 9. Tela `/accounts`: saldo total, contas agrupadas por banco, valores em pt-BR, toggle de visibilidade funcional.
 10. Tela `/transactions`: tabela com data DD/MM/YYYY, valor colorido, paginação 25/página.
 11. Banner aparece quando `expires_at < now()`. Some quando novo token chega.
-12. Cross-check do JWT: token de outro email → 403, log entry.
+12. ~~Cross-check do JWT: token de outro email → 403, log entry.~~ **Revisado em 2026-05-25:** removido. O JWT da Pluggy vem do login Auth0/GitHub no portal, com email potencialmente diferente do user do FinanceApp (caso típico do dono do projeto). A autenticação real é o pairing secret. Email/sub continuam extraídos e persistidos para auditoria, e discrepância gera log info (não rejeita).
 
 ### 9.2 Não-funcionais
 
