@@ -91,38 +91,38 @@ cd ..\finance
 
 ## Fase 2 — GitHub (push)
 
-### 2.1 Criar repositório privado vazio
+### 2.1 Repositório privado já criado
 
-No navegador: https://github.com/new
-- **Owner:** seu usuário
-- **Name:** `finance` (ou `financeapp`)
-- **Private:** marcado
-- **NÃO inicialize** com README/license/.gitignore (já temos)
+`https://github.com/leonardo-matheus/financial` — privado, vazio (sem README/license/.gitignore inicializados).
 
 ### 2.2 Gerar Personal Access Token (PAT)
 
 https://github.com/settings/tokens?type=beta
-- Repository access: **só o repo `finance`**
+- Repository access: **só o repo `financial`**
 - Permissions: **Contents: Read and write**
 - Expiration: o que preferir (90 dias é razoável)
 
 Copie o token. **Não cole no chat.**
 
-### 2.3 Configurar remote e push
+### 2.3 Configurar remote e push (comandos exatos)
 
 ```powershell
-# Substitua <USER> pelo seu usuário GitHub
-git remote add origin https://github.com/<USER>/finance.git
-
-# Push (Git vai pedir credencial — username = seu user GitHub, password = PAT colado)
+git remote add origin https://github.com/leonardo-matheus/financial.git
+git branch -M main
 git push -u origin main
 ```
 
 Esperado: `Branch 'main' set up to track 'origin/main'.`
 
+**Quando o Git pedir credencial:**
+- Username: `leonardo-matheus`
+- Password: cole o **PAT** gerado no passo 2.2 — **não** a senha do GitHub
+
+No Windows com Git for Windows, o Credential Manager guarda o PAT após o primeiro push bem-sucedido.
+
 ### 2.4 Confirmar no GitHub
 
-Abra https://github.com/<USER>/finance e verifique os 13 commits.
+Abra https://github.com/leonardo-matheus/financial e verifique os ~14 commits.
 
 ---
 
