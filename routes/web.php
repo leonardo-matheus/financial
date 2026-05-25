@@ -56,6 +56,8 @@ Route::middleware('auth')->group(function () {
                 ->name('pluggy-bridge.show');
             Route::post('/pluggy-bridge/secret', [PluggyBridgeController::class, 'regenerate'])
                 ->name('pluggy-bridge.regenerate');
+            Route::post('/pluggy-bridge/renew', [PluggyBridgeController::class, 'renewNow'])
+                ->name('pluggy-bridge.renew');
         });
     });
 });

@@ -166,6 +166,28 @@ A Fatia 2 implementa o **Pluggy Bridge**: captura do Bearer JWT da sua sessão e
 
 **Caveat importante:** essa integração usa a API interna não-pública do portal Pluggy (`my-api.pluggy.ai`). Detalhes técnicos, riscos e caminhos de migração estão documentados em `docs/superpowers/specs/2026-05-25-fatia2-pluggy-bridge-design.md`.
 
+## Auto-renovação de token (opcional)
+
+O Bearer da Pluggy expira em ~24h. Para não precisar passar manualmente por `meu.pluggy.ai`, a Fatia 2.5 implementa renovação automática via magic link enviado por e-mail.
+
+**Configuração (uma vez):**
+
+1. **Troque o e-mail da sua conta Pluggy** em `meu.pluggy.ai > Perfil` para um e-mail que você controle (ex: `finance@seudominio.com`).
+2. **Preencha as variáveis `PLUGGY_RENEW_*` no `.env`** com as credenciais do servidor IMAP que recebe os e-mails. A senha IMAP fica apenas no `.env` (gitignored) e nunca em logs.
+3. **Rode o app com `php artisan finance:dev`** em vez de `php artisan serve` — isso sobe o servidor HTTP + o watcher de renovação como subprocessos com `Ctrl+C` único.
+
+**O que acontece:**
+
+- A cada 5 minutos, o watcher checa todos os tokens.
+- Quando faltam menos de 2 horas para expirar, dispara o fluxo: `POST passwordless/start` no Auth0 → lê o e-mail via IMAP → segue o magic link → captura o novo Bearer → salva criptografado.
+- Você não percebe — não há banner amarelo, não há F5.
+
+**Botão manual:** em `Configurações > Pluggy Bridge` existe `↻ Renovar token agora` que dispara o mesmo fluxo síncrono (até 60s).
+
+**Coexistência com a extensão Chrome:** os dois caminhos atualizam o mesmo registro. Se a renovação automática falhar (3× em sequência), entra em cooldown de 30 min e você pode usar a extensão como fallback.
+
+Detalhes em `docs/superpowers/specs/2026-05-25-fatia2.5-magic-link-auto-renew-design.md`.
+
 ## Próximas fatias
 
 1. ✓ **Fatia 1 — Fundação + Auth**

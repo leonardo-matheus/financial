@@ -19,6 +19,8 @@ class PluggyBridgeToken extends Model
         'expires_at',
         'captured_at',
         'last_used_at',
+        'last_renew_attempt_at',
+        'last_renew_error',
     ];
 
     protected $hidden = [
@@ -28,9 +30,10 @@ class PluggyBridgeToken extends Model
     protected function casts(): array
     {
         return [
-            'expires_at'   => 'datetime',
-            'captured_at'  => 'datetime',
-            'last_used_at' => 'datetime',
+            'expires_at'            => 'datetime',
+            'captured_at'           => 'datetime',
+            'last_used_at'          => 'datetime',
+            'last_renew_attempt_at' => 'datetime',
         ];
     }
 
