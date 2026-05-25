@@ -4,7 +4,10 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Api\PluggySyncController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReceivableController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Settings\PluggyBridgeController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +39,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/api/pluggy/sync', [PluggySyncController::class, 'store'])->name('api.pluggy.sync');
 
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+
+        Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+        Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+        Route::delete('/budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+
+        Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');
+        Route::post('/receivables', [ReceivableController::class, 'store'])->name('receivables.store');
+        Route::patch('/receivables/{receivable}/receive', [ReceivableController::class, 'markReceived'])->name('receivables.receive');
+        Route::delete('/receivables/{receivable}', [ReceivableController::class, 'destroy'])->name('receivables.destroy');
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
         Route::prefix('settings')->name('settings.')->group(function () {
             Route::get('/pluggy-bridge', [PluggyBridgeController::class, 'show'])
