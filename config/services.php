@@ -31,4 +31,10 @@ return [
         ],
     ],
 
+    'pluggy_bridge' => [
+        'api_base'      => env('PLUGGY_BRIDGE_API_BASE', 'https://my-api.pluggy.ai'),
+        'timeout'       => (int) env('PLUGGY_BRIDGE_REQUEST_TIMEOUT', 15),
+        'tx_days_back'  => (int) env('PLUGGY_BRIDGE_TX_DAYS_BACK', 30),
+    ],
+
 ];

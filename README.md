@@ -2,7 +2,7 @@
 
 Aplicativo web de gestão financeira pessoal com sincronização bancária via Pluggy (Open Finance).
 
-> **Status atual:** Fatia 1 (Fundação + Auth) implementada. Sem integração Pluggy ainda. Testes automatizados serão adicionados em fase separada. Veja `docs/superpowers/specs/` e `docs/superpowers/plans/` para detalhes da decomposição em fatias.
+> **Status atual:** Fatia 1 (Fundação + Auth) e Fatia 2 (Pluggy Bridge) implementadas. Testes automatizados serão adicionados em fase separada. Veja `docs/superpowers/specs/` e `docs/superpowers/plans/` para detalhes da decomposição em fatias.
 
 ---
 
@@ -145,13 +145,34 @@ finance/
 
 ---
 
+## Sincronizar dados Pluggy
+
+A Fatia 2 implementa o **Pluggy Bridge**: captura do Bearer JWT da sua sessão em `meu.pluggy.ai` via extensão Chrome dedicada, sem precisar pagar a API pública da Pluggy.
+
+**Fluxo de configuração (uma vez):**
+
+1. Logue no FinanceApp, acesse `Configurações` na sidebar (`/settings/pluggy-bridge`)
+2. Clique em **Gerar pairing secret** — copie o secret de 32 caracteres mostrado uma única vez
+3. Carregue a extensão em `chrome://extensions` → **Modo desenvolvedor** → **Carregar sem compactação** → selecione `browser-extension/`
+4. Clique no ícone da extensão → cole URL (`http://localhost:8000`) + pairing secret → **Salvar configuração**
+
+**Uso diário:**
+
+- Acesse `https://meu.pluggy.ai` normalmente (você já loga lá via GitHub/Auth0)
+- A extensão captura o Bearer JWT em background e envia ao FinanceApp
+- No FinanceApp, acesse `Contas` e clique em **Sincronizar agora** para puxar saldos e transações dos últimos 30 dias
+
+**Documentação completa da extensão:** `browser-extension/README.md`
+
+**Caveat importante:** essa integração usa a API interna não-pública do portal Pluggy (`my-api.pluggy.ai`). Detalhes técnicos, riscos e caminhos de migração estão documentados em `docs/superpowers/specs/2026-05-25-fatia2-pluggy-bridge-design.md`.
+
 ## Próximas fatias
 
-1. ✓ **Fatia 1 — Fundação + Auth** (esta entrega)
-2. **Fatia 2 — Pluggy walking-skeleton:** conectar 1 banco real via widget Pluggy e ver dados brutos
+1. ✓ **Fatia 1 — Fundação + Auth**
+2. ✓ **Fatia 2 — Pluggy Bridge** (captura via extensão Chrome + my-api.pluggy.ai)
 3. **Fatia 3 — Dashboard com dados reais:** saldo total, gráfico de evolução, lista de transações
 4. **Fatia 4 — Design system completo + polish**
-5. **Fatias 5–10 — Funcionalidades de negócio:** transações, orçamentos, valores a receber, gastos fixos, relatórios, configurações
+5. **Fatias 5–10 — Funcionalidades de negócio:** transações (filtros, edição, manual), orçamentos, valores a receber, gastos fixos, relatórios, configurações
 
 Cada fatia tem seu próprio spec e plano em `docs/superpowers/`.
 

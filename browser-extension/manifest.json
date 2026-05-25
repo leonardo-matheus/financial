@@ -1,0 +1,33 @@
+{
+    "manifest_version": 3,
+    "name": "FinanceApp Pluggy Bridge",
+    "version": "1.0.0",
+    "description": "Captura o Bearer JWT do meu.pluggy.ai e envia ao FinanceApp local.",
+    "permissions": ["storage"],
+    "host_permissions": [
+        "https://meu.pluggy.ai/*",
+        "https://my-api.pluggy.ai/*",
+        "http://localhost:8000/*",
+        "http://127.0.0.1:8000/*"
+    ],
+    "content_scripts": [
+        {
+            "matches": ["https://meu.pluggy.ai/*"],
+            "js": ["content-main.js"],
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
+        {
+            "matches": ["https://meu.pluggy.ai/*"],
+            "js": ["content-bridge.js"],
+            "run_at": "document_start"
+        }
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "FinanceApp Pluggy Bridge"
+    }
+}

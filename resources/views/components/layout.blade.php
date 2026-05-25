@@ -30,6 +30,23 @@
                     </div>
                 @endif
 
+                @if (($pluggyTokenStatus ?? null) === 'expired')
+                    <div class="mb-4">
+                        <x-alert type="warning">
+                            Token da Pluggy expirou. Acesse
+                            <a href="https://meu.pluggy.ai" target="_blank" rel="noopener" class="underline">meu.pluggy.ai</a>
+                            e a extensão capturará automaticamente o novo token.
+                        </x-alert>
+                    </div>
+                @elseif (($pluggyTokenStatus ?? null) === 'missing')
+                    <div class="mb-4">
+                        <x-alert type="warning">
+                            Configure a integração com a Pluggy em
+                            <a href="{{ route('settings.pluggy-bridge.show') }}" class="underline">Configurações</a>.
+                        </x-alert>
+                    </div>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>

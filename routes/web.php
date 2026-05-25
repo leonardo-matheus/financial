@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Settings\PluggyBridgeController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,5 +27,18 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('password.changed')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+        Route::post('/accounts/{account}/visibility', [AccountController::class, 'toggleVisibility'])
+            ->name('accounts.visibility');
+
+        Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+
+        Route::prefix('settings')->name('settings.')->group(function () {
+            Route::get('/pluggy-bridge', [PluggyBridgeController::class, 'show'])
+                ->name('pluggy-bridge.show');
+            Route::post('/pluggy-bridge/secret', [PluggyBridgeController::class, 'regenerate'])
+                ->name('pluggy-bridge.regenerate');
+        });
     });
 });

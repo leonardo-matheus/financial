@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>FinanceApp Pluggy Bridge</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <header>
+        <h1>FinanceApp Pluggy Bridge</h1>
+    </header>
+
+    <section class="status">
+        <p id="status-line">Carregando...</p>
+        <p id="last-sync" class="muted"></p>
+        <p id="last-error" class="error" hidden></p>
+    </section>
+
+    <form id="config-form">
+        <label>
+            URL do FinanceApp
+            <input type="url" id="financeapp_url" placeholder="http://localhost:8000" required>
+        </label>
+
+        <label>
+            Pairing secret
+            <input type="password" id="pairing_secret" placeholder="32 caracteres" required minlength="20">
+        </label>
+
+        <button type="submit">Salvar configuração</button>
+    </form>
+
+    <footer>
+        <p class="muted">
+            Acesse <code>http://localhost:8000/settings/pluggy-bridge</code> para gerar o pairing secret.
+        </p>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+</html>
