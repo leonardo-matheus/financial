@@ -39,12 +39,19 @@ class ReportController extends Controller
 
         $sixMonthsAgo = Carbon::now()->subMonths(5)->startOfMonth();
 
+        $monthExpression = match (DB::connection()->getDriverName()) {
+            'mysql', 'mariadb'    => "DATE_FORMAT(date, '%Y-%m')",
+            'pgsql'               => "to_char(date, 'YYYY-MM')",
+            'sqlsrv'              => "FORMAT(date, 'yyyy-MM')",
+            default               => "strftime('%Y-%m', date)",
+        };
+
         $monthlyFlow = CachedTransaction::query()
             ->where('user_id', $userId)
             ->where('is_ignored', false)
             ->where('date', '>=', $sixMonthsAgo)
             ->select(
-                DB::raw("strftime('%Y-%m', date) as month"),
+                DB::raw("{$monthExpression} as month"),
                 DB::raw('SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) as income'),
                 DB::raw('SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END) as expense'),
             )
