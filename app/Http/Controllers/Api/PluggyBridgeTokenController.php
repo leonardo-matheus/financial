@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePluggyBridgeTokenRequest;
 use App\Models\PluggyBridgeToken;
-use App\Models\User;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -32,21 +31,16 @@ class PluggyBridgeTokenController extends Controller
         $email = (string) ($payload['https://api.pluggy.ai/email'] ?? $payload['email'] ?? '');
         $sub   = (string) ($payload['sub'] ?? '');
 
-        if ($email === '' || $sub === '') {
-            return response()->json(['error' => 'Bearer não traz email/sub no payload.'], 422);
-        }
-
-        if (! $this->emailMatchesUser($email, $user)) {
-            Log::warning('Pluggy bridge: token recusado por cross-check de email.', [
-                'user_id'       => $user->id,
-                'expected'      => $user->email,
-                'received'      => $email,
-                'pluggy_sub'    => $sub,
+        // Email/sub usados apenas para auditoria mínima. O pairing secret
+        // já autentica o usuário; o JWT vem do Auth0 da Pluggy e pode
+        // pertencer a um login independente (GitHub no portal Pluggy).
+        if ($email !== '' && strcasecmp($email, $user->email) !== 0) {
+            Log::info('Pluggy bridge: JWT vem de email diferente do user pareado (esperado em uso pessoal).', [
+                'user_id'    => $user->id,
+                'user_email' => $user->email,
+                'jwt_email'  => $email,
+                'pluggy_sub' => $sub,
             ]);
-
-            return response()->json([
-                'error' => 'Email do JWT não bate com o usuário pareado.',
-            ], 403);
         }
 
         PluggyBridgeToken::updateOrCreate(
@@ -78,21 +72,5 @@ class PluggyBridgeTokenController extends Controller
         $payload = json_decode($decoded, true);
 
         return is_array($payload) ? $payload : null;
-    }
-
-    private function emailMatchesUser(string $jwtEmail, User $user): bool
-    {
-        // Cross-check tolerante: igual ou ambos pertencendo ao mesmo domínio/local-part normalizado.
-        // Estratégia mínima: case-insensitive equality.
-        return strcasecmp($jwtEmail, $user->email) === 0
-            || strcasecmp($this->normalizeEmail($jwtEmail), $this->normalizeEmail($user->email)) === 0;
-    }
-
-    private function normalizeEmail(string $email): string
-    {
-        [$local, $domain] = array_pad(explode('@', strtolower($email), 2), 2, '');
-        $local = explode('+', $local)[0];
-
-        return $local.'@'.$domain;
     }
 }
