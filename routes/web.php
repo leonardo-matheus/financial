@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Api\PluggySyncController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
@@ -31,6 +32,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
         Route::post('/accounts/{account}/visibility', [AccountController::class, 'toggleVisibility'])
             ->name('accounts.visibility');
+
+        Route::post('/api/pluggy/sync', [PluggySyncController::class, 'store'])->name('api.pluggy.sync');
 
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
 
